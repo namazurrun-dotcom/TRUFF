@@ -65,6 +65,7 @@ details summary{font-weight:700;cursor:pointer;color:var(--pri)}
 <body>
 <main>
 <h1>🃏 TRUFF MANIA</h1>
+<div class="note" style="margin:-6px 0 10px">Versi 6 Des 2026 · aturan Atas/Bawah &amp; target 0</div>
 <div id="banner" class="banner ok"></div>
 
 <div class="card"><h2>Nama pemain (ketuk untuk mengganti)</h2><div class="set" id="names" style="margin-top:0"></div></div>
@@ -94,10 +95,11 @@ details summary{font-weight:700;cursor:pointer;color:var(--pri)}
 <div class="set">
 <div><label>Total kemenangan per ronde</label><input type="number" inputmode="numeric" id="cTotal"></div>
 <div><label>Batas kalah berturut-turut (permainan selesai)</label><input type="number" inputmode="numeric" id="cLimit"></div>
-<div><label>Poin jika kurang dari target</label><input type="number" inputmode="numeric" id="cLess"></div>
-<div><label>Poin jika lebih dari target</label><input type="number" inputmode="numeric" id="cMore"></div>
+<div><label>Minus BERAT per selisih (bawaan -2)</label><input type="number" inputmode="numeric" id="cLess"></div>
+<div><label>Minus RINGAN per selisih (bawaan -1)</label><input type="number" inputmode="numeric" id="cMore"></div>
+<div><label>Poin target 0 tanpa menang (bawaan 5)</label><input type="number" inputmode="numeric" id="cZero"></div>
 </div>
-<div class="note">Poin kurang/lebih dihitung tetap per ronde (bukan per selisih). Data tersimpan otomatis di HP ini.</div>
+<div class="note">Main atas (total target di atas 13): lebih 1 = -1, kurang 1 = -2. Main bawah (total target di bawah 13): kurang 1 = -1, lebih 1 = -2. Berlaku kelipatannya. Target 0 atau kosong: tidak menang sama sekali = +5; menang 1x = -5, 2x = -10, dan kelipatannya. Data tersimpan otomatis di HP ini.</div>
 <div class="row" style="margin-top:10px"><button id="reset">Kosongkan ronde tanpa menyimpan</button></div>
 </details></div>
 </main>
@@ -116,18 +118,25 @@ function fmtD(ts){var d=new Date(ts);return{hari:HARI[d.getDay()],tgl:d.getDate(
 if(!S.rounds.length)S.rounds.push(newRound());
 S.rounds.forEach(function(r){if(!r.d)r.d=Date.now();});
 if(!S.games)S.games=[];
+if(S.cfg.zero==null)S.cfg.zero=5;
 
 function calc(rr){
   rr=rr||S.rounds;
   var tot=[0,0,0,0],streak=[0,0,0,0],best=[0,0,0,0],exact=[0,0,0,0],ulang=null,ulangIdx=-1;
   var rs=rr.map(function(r,idx){
     var t=r.t.map(num),w=r.w.map(num);
+    t=t.map(function(v,i){return(v===null&&w[i]!==null)?0:v;});
     var tc=t.every(function(v){return v!==null;}),wc=w.every(function(v){return v!==null;});
     var sumT=tc?t.reduce(function(a,b){return a+b;},0):null;
     var sumW=wc?w.reduce(function(a,b){return a+b;},0):null;
+    var bawah=sumT!==null&&sumT<S.cfg.total;
     var pts=t.map(function(tv,i){
-      if(tv===null||w[i]===null)return null;
-      return w[i]===tv?tv:(w[i]<tv?S.cfg.less:S.cfg.more);
+      if(!tc||w[i]===null)return null;
+      if(tv===0)return w[i]===0?S.cfg.zero:-S.cfg.zero*w[i];
+      if(w[i]===tv)return tv;
+      var df=w[i]-tv;
+      if(df>0)return (bawah?S.cfg.less:S.cfg.more)*df;
+      return (bawah?S.cfg.more:S.cfg.less)*(-df);
     });
     var full=pts.every(function(p){return p!==null;});
     var low=[false,false,false,false],flag="",any=false;
@@ -261,7 +270,7 @@ function buildSettings(){
     n.appendChild(d);var inp=d.querySelector("input");inp.value=v;inp.addEventListener("focus",function(){this.select();});
   });
   $("cTotal").value=S.cfg.total;$("cLimit").value=S.cfg.limit;
-  $("cLess").value=S.cfg.less;$("cMore").value=S.cfg.more;
+  $("cLess").value=S.cfg.less;$("cMore").value=S.cfg.more;$("cZero").value=S.cfg.zero;
 }
 
 $("rounds").addEventListener("input",function(e){
@@ -283,7 +292,7 @@ $("names").addEventListener("input",function(e){
   var i=e.target.getAttribute("data-name");if(i===null)return;
   S.names[+i]=e.target.value||("Pemain "+(+i+1));save();update();
 });
-[["cTotal","total"],["cLimit","limit"],["cLess","less"],["cMore","more"]].forEach(function(a){
+[["cTotal","total"],["cLimit","limit"],["cLess","less"],["cMore","more"],["cZero","zero"]].forEach(function(a){
   $(a[0]).addEventListener("input",function(){
     var v=num(this.value);if(v===null)return;S.cfg[a[1]]=v;save();update();
   });
