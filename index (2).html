@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TRUFF MANIA</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f4f6fb;--card:#fff;--tx:#1b1f2a;--mut:#667085;--bd:#d8dde8;--pri:#1f3864;--onpri:#fff;--ok:#0a7d3c;--bad:#c0262d;--low:#ffd48a;--warn:#fff1c2;--inp:#fffbe8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10131a;--card:#1a1f2b;--tx:#e8ebf3;--mut:#9aa3b5;--bd:#303749;--pri:#6c8ad6;--onpri:#10131a;--ok:#5fd68a;--bad:#ff7b80;--low:#7a5200;--warn:#4a3d0f;--inp:#262c3a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10131a;--card:#1a1f2b;--tx:#e8ebf3;--mut:#9aa3b5;--bd:#303749;--pri:#6c8ad6;--onpri:#10131a;--ok:#5fd68a;--bad:#ff7b80;--low:#7a5200;--warn:#4a3d0f;--inp:#262c3a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 Arial,Helvetica,sans-serif}
+main{max-width:560px;margin:0 auto;padding:12px 12px 40px}
+h1{font-size:20px;margin:6px 0 10px;color:var(--pri)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+table{width:100%;border-collapse:collapse}
+th,td{padding:6px 4px;text-align:center;border-bottom:1px solid var(--bd)}
+th{font-size:12px;color:var(--mut)}
+td:nth-child(2),th:nth-child(2){text-align:left}
+tr:last-child td{border-bottom:0}
+.big{font-weight:700;font-size:17px}
+.neg{color:var(--bad)}
+.banner{border-radius:10px;padding:10px;margin-bottom:12px;font-weight:700;text-align:center}
+.banner.ok{background:var(--card);border:1px solid var(--bd);color:var(--ok)}
+.banner.bad{background:var(--bad);color:#fff}
+.rc{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;margin-bottom:10px}
+.rh{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.rh b{font-size:15px}
+.st{flex:1;font-size:12px;font-weight:700}
+.g{display:grid;grid-template-columns:1.3fr 1fr 1fr .8fr .9fr;gap:5px;align-items:center;text-align:center}
+.gh{font-size:11px;color:var(--mut)}
+.nm{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;padding:4px 2px;border-radius:6px}
+input{font:inherit;font-size:16px;width:100%;box-sizing:border-box;padding:8px 2px;text-align:center;border:1px solid var(--bd);border-radius:8px;background:var(--inp);color:var(--tx)}
+input.n{text-align:left;padding:8px}
+.pt{font-weight:700;padding:6px 0;border-radius:6px}
+.low{background:var(--low)}
+.cm{color:var(--mut);font-size:13px}
+.cm.low{color:var(--tx);font-weight:700;padding:6px 0;border-radius:6px}
+.chk{font-size:12px;margin-top:6px;font-weight:700}
+.chk.bad,.flag{color:var(--bad)}
+.flag{font-size:13px;font-weight:700;margin-top:4px}
+button{font:inherit;font-size:14px;font-weight:700;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:10px 12px}
+button.pri{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
+button.x{padding:4px 9px;color:var(--bad)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1}
+details summary{font-weight:700;cursor:pointer;color:var(--pri)}
+.set{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.set label{font-size:12px;color:var(--mut);display:block}
+.note{font-size:12px;color:var(--mut);margin-top:8px}
+#recap th,#recap td{text-align:center;padding:5px 3px;font-size:14px}
+#recap th{max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#recap tfoot td{font-weight:700;border-top:2px solid var(--bd)}
+#recap .rp{font-weight:700}
+#rekap2 th,#rekap2 td{text-align:center;padding:5px 3px;font-size:13px}
+.dt{font-size:12px;color:var(--mut);margin-bottom:6px}
+.game{border:1px solid var(--bd);border-radius:10px;padding:8px;margin-bottom:8px}
+.gh2{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
+.game tr.win td{font-weight:700}
+.game tr.low td{background:var(--low)}
+.wrap{overflow-x:auto}
+</style>
+</head>
+<body>
+<main>
+<h1>🃏 TRUFF MANIA</h1>
+<div id="banner" class="banner ok"></div>
+
+<div class="card"><h2>Nama pemain (ketuk untuk mengganti)</h2><div class="set" id="names" style="margin-top:0"></div></div>
+
+<div class="card"><h2>Klasemen</h2>
+<table><thead><tr><th>#</th><th>Pemain</th><th>Poin</th><th>Kalah<br>beruntun</th><th>Tepat<br>target</th></tr></thead><tbody id="rank"></tbody></table>
+</div>
+
+<div class="card"><h2>Rekap skor</h2>
+<div class="wrap"><table id="recap"></table></div>
+<div class="note">Angka tebal = poin ronde, angka kecil = total akumulasi. Oranye = pemain dengan total akumulasi terendah setelah ronde itu.</div>
+</div>
+
+<div class="card"><h2>REKAP TRUF</h2>
+<div id="games"></div>
+<div class="note">Setelah permainan selesai, ketuk “Selesaikan &amp; simpan” di bawah. Rekap Permainan 1, 2, 3 dan seterusnya tercatat di sini lengkap dengan hari dan tanggal.</div>
+</div>
+
+<div id="rounds"></div>
+<div class="row" style="margin-bottom:12px">
+<button class="pri" id="add">+ Tambah ronde</button>
+<button id="delLast">Hapus ronde terakhir</button>
+<button class="pri" id="finish" style="flex-basis:100%">Selesaikan &amp; simpan ke Rekap TRUF</button>
+</div>
+
+<div class="card"><details><summary>Pengaturan aturan</summary>
+<div class="set">
+<div><label>Total kemenangan per ronde</label><input type="number" inputmode="numeric" id="cTotal"></div>
+<div><label>Batas kalah berturut-turut (permainan selesai)</label><input type="number" inputmode="numeric" id="cLimit"></div>
+<div><label>Minus BERAT per selisih (bawaan -2)</label><input type="number" inputmode="numeric" id="cLess"></div>
+<div><label>Minus RINGAN per selisih (bawaan -1)</label><input type="number" inputmode="numeric" id="cMore"></div>
+</div>
+<div class="note">Main atas (total target di atas 13): lebih 1 = -1, kurang 1 = -2. Main bawah (total target di bawah 13): kurang 1 = -1, lebih 1 = -2. Berlaku kelipatannya. Data tersimpan otomatis di HP ini.</div>
+<div class="row" style="margin-top:10px"><button id="reset">Kosongkan ronde tanpa menyimpan</button></div>
+</details></div>
+</main>
+
+<script>
+(function(){
+var KEY="truf-v1";
+var S={names:["Pemain 1","Pemain 2","Pemain 3","Pemain 4"],cfg:{total:13,less:-2,more:-1,limit:10},rounds:[]};
+try{var x=JSON.parse(localStorage.getItem(KEY));if(x&&x.names&&x.cfg&&x.rounds)S=x;}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function $(id){return document.getElementById(id);}
+function num(v){return(v===""||v==null)?null:Number(v);}
+function newRound(){return{t:["","","",""],w:["","","",""],d:Date.now()};}
+var HARI=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"],BLN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+function fmtD(ts){var d=new Date(ts);return{hari:HARI[d.getDay()],tgl:d.getDate()+" "+BLN[d.getMonth()]+" "+d.getFullYear(),jam:("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)};}
+if(!S.rounds.length)S.rounds.push(newRound());
+S.rounds.forEach(function(r){if(!r.d)r.d=Date.now();});
+if(!S.games)S.games=[];
+
+function calc(rr){
+  rr=rr||S.rounds;
+  var tot=[0,0,0,0],streak=[0,0,0,0],best=[0,0,0,0],exact=[0,0,0,0],ulang=null,ulangIdx=-1;
+  var rs=rr.map(function(r,idx){
+    var t=r.t.map(num),w=r.w.map(num);
+    var tc=t.every(function(v){return v!==null;}),wc=w.every(function(v){return v!==null;});
+    var sumT=tc?t.reduce(function(a,b){return a+b;},0):null;
+    var sumW=wc?w.reduce(function(a,b){return a+b;},0):null;
+    var bawah=sumT!==null&&sumT<S.cfg.total;
+    var pts=t.map(function(tv,i){
+      if(!tc||w[i]===null)return null;
+      if(w[i]===tv)return tv;
+      var df=w[i]-tv;
+      if(df>0)return (bawah?S.cfg.less:S.cfg.more)*df;
+      return (bawah?S.cfg.more:S.cfg.less)*(-df);
+    });
+    var full=pts.every(function(p){return p!==null;});
+    var low=[false,false,false,false],flag="",any=false;
+    pts.forEach(function(p,i){if(p!==null){tot[i]+=p;any=true;if(w[i]===t[i])exact[i]++;}});
+    if(full){
+      var m=Math.min.apply(null,tot);
+      pts.forEach(function(p,i){
+        low[i]=(tot[i]===m);
+        if(low[i]){streak[i]++;if(streak[i]>best[i])best[i]=streak[i];}else streak[i]=0;
+      });
+      var mx=Math.max.apply(null,streak);
+      if(mx>=S.cfg.limit){
+        var who=streak.indexOf(mx);
+        flag="PERMAINAN SELESAI! "+S.names[who]+" kalah "+mx+"x berturut-turut";
+        if(!ulang){ulang=flag;ulangIdx=idx;}
+      }
+    }
+    return{sumT:sumT,sumW:sumW,pts:pts,low:low,flag:flag,cum:any?tot.slice():null};
+  });
+  return{rs:rs,tot:tot,streak:streak,best:best,exact:exact,ulang:ulang,ulangIdx:ulangIdx};
+}
+
+function build(){
+  var box=$("rounds");box.innerHTML="";
+  S.rounds.forEach(function(r,ri){
+    var d=document.createElement("div");d.className="rc";
+    var h='<div class="rh"><b>Ronde '+(ri+1)+'</b><span class="st"></span><button class="x" data-del="'+ri+'" aria-label="Hapus ronde">✕</button></div>';
+    var fd=fmtD(r.d);
+    h+='<div class="dt">'+fd.hari+', '+fd.tgl+' · '+fd.jam+'</div>';
+    h+='<div class="g"><div class="gh" style="text-align:left">Pemain</div><div class="gh">Target</div><div class="gh">Menang</div><div class="gh">Poin</div><div class="gh">Total</div>';
+    for(var p=0;p<4;p++){
+      h+='<div class="nm"></div>'+
+      '<input type="number" inputmode="numeric" min="0" max="99" data-r="'+ri+'" data-k="t" data-p="'+p+'" value="'+r.t[p]+'">'+
+      '<input type="number" inputmode="numeric" min="0" max="99" data-r="'+ri+'" data-k="w" data-p="'+p+'" value="'+r.w[p]+'">'+
+      '<div class="pt"></div><div class="cm"></div>';
+    }
+    h+='</div><div class="chk"></div><div class="flag"></div>';
+    d.innerHTML=h;box.appendChild(d);
+  });
+  update();
+}
+
+function update(){
+  var c=calc(),cards=$("rounds").children,i,p;
+  for(i=0;i<cards.length;i++){
+    var R=c.rs[i],card=cards[i];
+    var st=card.querySelector(".st");
+    if(R.sumT===null){st.textContent="";st.style.color="";}
+    else if(R.sumT===S.cfg.total){st.textContent="TOTAL TARGET = "+S.cfg.total+" (tidak valid)";st.style.color="var(--bad)";}
+    else{st.textContent=(R.sumT>S.cfg.total?"MAIN ATAS":"MAIN BAWAH")+" · total target "+R.sumT;st.style.color="var(--mut)";}
+    var nm=card.querySelectorAll(".nm"),pt=card.querySelectorAll(".pt"),cm=card.querySelectorAll(".cm");
+    for(p=0;p<4;p++){
+      nm[p].textContent=S.names[p];
+      nm[p].className="nm"+(R.low[p]?" low":"");
+      pt[p].textContent=R.pts[p]===null?"–":R.pts[p];
+      pt[p].className="pt"+(R.pts[p]!==null&&R.pts[p]<0?" neg":"");
+      cm[p].textContent=R.cum?R.cum[p]:"";cm[p].className="cm"+(R.low[p]?" low":"");
+    }
+    var ck=card.querySelector(".chk");
+    if(R.sumW===null){ck.textContent="";ck.className="chk";}
+    else if(R.sumW===S.cfg.total){ck.textContent="✓ Total kemenangan "+R.sumW;ck.className="chk";ck.style.color="var(--ok)";}
+    else{ck.textContent="Total kemenangan "+R.sumW+" (harus "+S.cfg.total+")";ck.className="chk bad";ck.style.color="";}
+    card.querySelector(".flag").textContent=R.flag;
+  }
+  // klasemen
+  var order=c.tot.map(function(v,k){return k;});
+  var rank=c.tot.map(function(v){return 1+c.tot.filter(function(o){return o>v;}).length;});
+  order.sort(function(a,b){return c.tot[b]-c.tot[a];});
+  var tb=$("rank");tb.innerHTML="";
+  order.forEach(function(k){
+    var tr=document.createElement("tr");
+    var cells=[rank[k],S.names[k],c.tot[k],c.streak[k]+" / "+S.cfg.limit,c.exact[k]];
+    cells.forEach(function(v,j){
+      var td=document.createElement("td");td.textContent=v;
+      if(j===2){td.className="big"+(c.tot[k]<0?" neg":"");}
+      if(j===3&&c.streak[k]>0)td.style.color=c.streak[k]>=S.cfg.limit?"var(--bad)":"var(--mut)";
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+  // rekap skor
+  function el(tag,txt,cls){var e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e;}
+  var rc=$("recap");rc.innerHTML="";
+  var thd=el("thead"),hr=el("tr");
+  hr.appendChild(el("th","Ronde"));
+  S.names.forEach(function(nn){hr.appendChild(el("th",nn));});
+  hr.appendChild(el("th","Mode"));
+  thd.appendChild(hr);rc.appendChild(thd);
+  var tbd=el("tbody");
+  c.rs.forEach(function(R,ri){
+    var tr=el("tr");tr.appendChild(el("td",ri+1));
+    for(var q=0;q<4;q++){
+      var td=el("td");
+      if(R.pts[q]===null){td.textContent="–";}
+      else{td.appendChild(el("span",R.pts[q],"rp"+(R.pts[q]<0?" neg":"")));if(R.cum)td.appendChild(el("div",R.cum[q],"cm"));}
+      if(R.low[q])td.className="low";
+      tr.appendChild(td);
+    }
+    var md=R.sumT===null?"":(R.sumT===S.cfg.total?"tidak valid":(R.sumT>S.cfg.total?"Atas":"Bawah"));
+    tr.appendChild(el("td",md,"cm"));
+    tbd.appendChild(tr);
+  });
+  rc.appendChild(tbd);
+  var tft=el("tfoot"),t1=el("tr"),t2=el("tr");
+  t1.appendChild(el("td","Total"));t2.appendChild(el("td","Peringkat"));
+  for(var z=0;z<4;z++){
+    t1.appendChild(el("td",c.tot[z],c.tot[z]<0?"neg":""));
+    t2.appendChild(el("td",rank[z]));
+  }
+  t1.appendChild(el("td",""));t2.appendChild(el("td",""));
+  tft.appendChild(t1);tft.appendChild(t2);rc.appendChild(tft);
+  renderGames();
+  var b=$("banner");
+  if(c.ulang){
+    b.className="banner bad";
+    var okR=c.rs[c.ulangIdx].sumW===S.cfg.total;
+    b.textContent=c.ulang+(okR?" · tersimpan otomatis ke Rekap TRUF…":" · lengkapi ronde dengan total kemenangan "+S.cfg.total+" agar tersimpan");
+    if(fin){clearTimeout(fin);fin=null;}
+    if(okR)fin=setTimeout(autoFinish,2500);
+  }else{
+    if(fin){clearTimeout(fin);fin=null;}
+    b.className="banner ok";b.textContent=notice||("Permainan lanjut · "+S.rounds.length+" ronde");
+  }
+}
+
+function buildSettings(){
+  var n=$("names");n.innerHTML="";
+  S.names.forEach(function(v,i){
+    var d=document.createElement("div");
+    d.innerHTML='<label>Nama pemain '+(i+1)+'</label><input class="n" type="text" data-name="'+i+'">';
+    n.appendChild(d);var inp=d.querySelector("input");inp.value=v;inp.addEventListener("focus",function(){this.select();});
+  });
+  $("cTotal").value=S.cfg.total;$("cLimit").value=S.cfg.limit;
+  $("cLess").value=S.cfg.less;$("cMore").value=S.cfg.more;
+}
+
+$("rounds").addEventListener("input",function(e){
+  var t=e.target;if(t.dataset.r===undefined)return;
+  S.rounds[+t.dataset.r][t.dataset.k][+t.dataset.p]=t.value;save();update();
+});
+$("rounds").addEventListener("click",function(e){
+  var i=e.target.getAttribute("data-del");if(i===null)return;
+  S.rounds.splice(+i,1);if(!S.rounds.length)S.rounds.push(newRound());save();build();
+});
+$("add").addEventListener("click",function(){
+  S.rounds.push(newRound());save();build();
+  var cs=$("rounds").children;cs[cs.length-1].scrollIntoView({behavior:"smooth",block:"center"});
+});
+$("delLast").addEventListener("click",function(){
+  S.rounds.pop();if(!S.rounds.length)S.rounds.push(newRound());save();build();
+});
+$("names").addEventListener("input",function(e){
+  var i=e.target.getAttribute("data-name");if(i===null)return;
+  S.names[+i]=e.target.value||("Pemain "+(+i+1));save();update();
+});
+[["cTotal","total"],["cLimit","limit"],["cLess","less"],["cMore","more"]].forEach(function(a){
+  $(a[0]).addEventListener("input",function(){
+    var v=num(this.value);if(v===null)return;S.cfg[a[1]]=v;save();update();
+  });
+});
+var armed=false;
+$("reset").addEventListener("click",function(){
+  var b=this;
+  if(!armed){armed=true;b.textContent="Yakin? Ketuk lagi untuk menghapus semua ronde";setTimeout(function(){armed=false;b.textContent="Kosongkan ronde tanpa menyimpan";},4000);return;}
+  armed=false;b.textContent="Kosongkan ronde tanpa menyimpan";S.rounds=[newRound()];save();build();
+});
+
+function mk(tag,txt,cls){var e=document.createElement(tag);if(txt!==undefined&&txt!==null)e.textContent=txt;if(cls)e.className=cls;return e;}
+function renderGames(){
+  var box=$("games");box.innerHTML="";
+  if(!S.games.length){box.appendChild(mk("div","Belum ada permainan yang diselesaikan.","note"));return;}
+  S.games.forEach(function(g,gi){
+    var card=mk("div",null,"game"),f=fmtD(g.end);
+    var hd=mk("div",null,"gh2");
+    hd.appendChild(mk("b","Rekap Permainan "+(gi+1)));
+    var del=mk("button","✕","x");del.setAttribute("data-gdel",gi);del.setAttribute("aria-label","Hapus rekap");
+    hd.appendChild(del);card.appendChild(hd);
+    card.appendChild(mk("div",f.hari+", "+f.tgl+" · "+f.jam+" · "+g.rounds+" ronde"+(g.ulang?" · "+g.ulang:""),"dt"));
+    var order=g.totals.map(function(v,k){return k;}).sort(function(a,b){return g.totals[b]-g.totals[a];});
+    var mn=Math.min.apply(null,g.totals),mxv=Math.max.apply(null,g.totals);
+    var t=mk("table"),th=mk("thead"),hr=mk("tr");
+    ["#","Pemain","Total","Tepat target"].forEach(function(x){hr.appendChild(mk("th",x));});
+    th.appendChild(hr);t.appendChild(th);
+    var tb=mk("tbody");
+    order.forEach(function(k){
+      var rk=1+g.totals.filter(function(o){return o>g.totals[k];}).length;
+      var tr=mk("tr",null,(rk===1&&mxv!==mn?"win":"")+(g.totals[k]===mn&&mxv!==mn?" low":""));
+      [rk,g.names[k],g.totals[k],g.exact[k]].forEach(function(v){tr.appendChild(mk("td",v));});
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb);card.appendChild(t);box.appendChild(card);
+  });
+}
+$("games").addEventListener("click",function(e){
+  var t=e.target,i=t.getAttribute("data-gdel");if(i===null)return;
+  if(t.getAttribute("data-arm")!=="1"){t.setAttribute("data-arm","1");t.textContent="Hapus?";setTimeout(function(){t.setAttribute("data-arm","0");t.textContent="✕";},3000);return;}
+  S.games.splice(+i,1);save();renderGames();
+});
+var FIN="Selesaikan & simpan ke Rekap TRUF",farm=false;
+$("finish").addEventListener("click",function(){
+  var b=this,c=calc();
+  var n=c.rs.filter(function(R){return R.pts.every(function(p){return p!==null;});}).length;
+  if(!n){b.textContent="Belum ada ronde yang terisi lengkap";setTimeout(function(){b.textContent=FIN;},2500);return;}
+  if(!farm){farm=true;b.textContent="Yakin? Ketuk lagi untuk menyimpan "+n+" ronde";setTimeout(function(){farm=false;b.textContent=FIN;},4000);return;}
+  farm=false;
+  S.games.push({end:Date.now(),rounds:n,names:S.names.slice(),totals:c.tot.slice(),exact:c.exact.slice(),ulang:c.ulang||""});
+  S.rounds=[newRound()];save();b.textContent=FIN;build();
+});
+var fin=null,notice="";
+function autoFinish(){
+  fin=null;
+  var c=calc();if(!c.ulang)return;
+  var cut=S.rounds.slice(0,c.ulangIdx+1),cc=calc(cut);
+  var n=cc.rs.filter(function(R){return R.pts.every(function(p){return p!==null;});}).length;
+  S.games.push({end:Date.now(),rounds:n,names:S.names.slice(),totals:cc.tot.slice(),exact:cc.exact.slice(),ulang:cc.ulang});
+  S.rounds=[newRound()];save();
+  notice="Permainan "+S.games.length+" selesai dan tersimpan di Rekap TRUF. Permainan baru dimulai.";
+  setTimeout(function(){notice="";update();},8000);
+  build();
+}
+buildSettings();build();
+})();
+</script>
+</body>
+</html>
